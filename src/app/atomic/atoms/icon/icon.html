@@ -1,0 +1,18 @@
+<!-- Material Icon -->
+<ng-container *ngIf="type === 'material'">
+  <!-- usa ligatures (nombre) o svgIcon si registraste -->
+  <mat-icon [attr.aria-label]="ariaLabel"
+            [style.fontSize]="sizePx"
+            [style.color]="color">
+    {{ name }}
+  </mat-icon>
+</ng-container>
+
+<!-- Lucide Icon -->
+<ng-container *ngIf="type === 'lucide'">
+  <!-- lucide-angular expone <lucide-icon name="..."> -->
+  <lucide-icon [name]="name" [attr.aria-label]="ariaLabel"
+               [style.width]="sizePx" [style.height]="sizePx"
+               [style.color]="color"></lucide-icon>
+</ng-container>
+

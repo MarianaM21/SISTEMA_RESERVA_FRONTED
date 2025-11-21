@@ -1,0 +1,83 @@
+<div class="register-container">
+
+  <div class="register-card">
+
+    <h2>Registro de Usuario</h2>
+    <p class="subtitle">Crea tu cuenta para continuar</p>
+
+    <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+    <div class="success-message" *ngIf="successMessage">{{ successMessage }}</div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="register()" autocomplete="off">
+
+      <!--bloqueo -->
+      <input type="text" autocomplete="fake-user" style="display:none">
+      <input type="password" autocomplete="fake-pass" style="display:none">
+
+      <!--nombre -->
+      <div class="form-group">
+        <label for="nombre">Nombre:</label>
+        <input
+          id="nombre"
+          type="text"
+          formControlName="nombre"
+          placeholder="Tu nombre"
+          autocomplete="new-name"
+        >
+        <div class="error-message" *ngIf="f['nombre'].touched && f['nombre'].errors">
+          El nombre es obligatorio.
+        </div>
+      </div>
+
+      <!--email-->
+      <div class="form-group">
+        <label for="email">Correo electrónico:</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="ejemplo@gmail.com"
+          autocomplete="new-email"
+        >
+        <div class="error-message" *ngIf="f['email'].touched && f['email'].errors">
+          <div *ngIf="f['email'].errors['required']">El correo es obligatorio.</div>
+          <div *ngIf="f['email'].errors['email']">Correo inválido.</div>
+          <div *ngIf="f['email'].errors['pattern']">Solo se permiten correos @gmail.com</div>
+        </div>
+      </div>
+
+      <!--password-->
+      <div class="form-group">
+        <label for="password">Contraseña:</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Mínimo 6 caracteres"
+          autocomplete="new-password"
+          readonly
+          (focus)="$event.target.removeAttribute('readonly')"
+        >
+        <div class="error-message" *ngIf="f['password'].touched && f['password'].errors">
+          <div *ngIf="f['password'].errors['required']">La contraseña es obligatoria.</div>
+          <div *ngIf="f['password'].errors['minlength']">Mínimo 6 caracteres.</div>
+        </div>
+      </div>
+
+      <!--boton registro-->
+      <button type="submit" class="btn-register" [disabled]="registerForm.invalid">
+        Registrarse
+      </button>
+
+      <p class="login-link">
+        ¿Ya tienes cuenta?
+        <a (click)="goToLogin()">Inicia sesión aquí</a>
+      </p>
+
+    </form>
+
+  </div>
+
+</div>
+
+

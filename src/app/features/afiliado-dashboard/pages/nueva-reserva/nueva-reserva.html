@@ -1,0 +1,87 @@
+<div class="nr-page">
+
+  <!-- Botón volver -->
+  <button class="nr-back" (click)="cancelar()">
+    ← Volver a recursos
+  </button>
+
+  <h1 class="nr-title">Nueva reserva</h1>
+
+  <!-- INFO DEL RECURSO -->
+  <section *ngIf="recurso" class="nr-card nr-resource-card">
+    <h2 class="nr-resource-name">{{ recurso.nombre }}</h2>
+
+    <p class="nr-resource-subtitle">
+      {{ recurso.tipo }} ·
+      {{ recurso.descripcion || recurso.ubicacion || 'Sin descripción' }}
+    </p>
+
+    <p class="nr-resource-meta">
+      Capacidad: <strong>{{ recurso.capacidad }}</strong> personas
+    </p>
+
+    <div
+      class="nr-tags"
+      *ngIf="recurso.caracteristicas && recurso.caracteristicas.length > 0"
+    >
+      <span
+        class="nr-tag"
+        *ngFor="let c of recurso.caracteristicas.split(',')"
+      >
+        {{ c.trim() }}
+      </span>
+    </div>
+  </section>
+
+  <p *ngIf="!recursoId && !loading" class="nr-state">
+    Selecciona un recurso desde la lista para reservar.
+  </p>
+
+  <p *ngIf="loading" class="nr-state">Cargando recurso…</p>
+  <p *ngIf="error" class="nr-state nr-state--error">{{ error }}</p>
+
+  <!-- FORMULARIO DETALLE RESERVA -->
+  <section class="nr-card nr-form-card" *ngIf="recurso && !loading">
+    <h2 class="nr-section-title">Detalles de la reserva</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="nr-form-row">
+        <div class="nr-field">
+          <label for="fecha">Fecha</label>
+          <input id="fecha" type="date" formControlName="fecha" />
+        </div>
+
+        <div class="nr-field">
+          <label for="hora">Hora</label>
+          <input id="hora" type="time" formControlName="hora" />
+        </div>
+      </div>
+
+      <div class="nr-actions">
+        <button
+          type="button"
+          class="nr-btn nr-btn--ghost"
+          (click)="cancelar()"
+          [disabled]="saving"
+        >
+          Cancelar
+        </button>
+
+        <button
+          type="submit"
+          class="nr-btn nr-btn--primary"
+          [disabled]="saving || form.invalid"
+        >
+          {{ saving ? 'Guardando…' : 'Confirmar reserva' }}
+        </button>
+      </div>
+
+      <p *ngIf="successMsg" class="nr-state nr-state--success">
+        {{ successMsg }}
+      </p>
+      <p *ngIf="error" class="nr-state nr-state--error">
+        {{ error }}
+      </p>
+    </form>
+  </section>
+</div>

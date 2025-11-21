@@ -1,0 +1,135 @@
+<div class="af-recursos-page">
+
+  <!-- header-->
+  <header class="section-header">
+    <div class="header-left">
+
+      <!-- volver al dashboard -->
+      <button class="btn-back-dashboard" (click)="goToDashboard()">
+        ← Volver al dashboard
+      </button>
+
+      <h1 class="title">Explorar recursos</h1>
+      <p class="subtitle">Salas, escritorios y equipos disponibles</p>
+    </div>
+
+    <div class="filters">
+      <input
+        type="text"
+        class="input-search"
+        placeholder="Buscar recurso por nombre, tipo o capacidad..."
+        (input)="onSearch($event.target.value)"
+      />
+
+      <div class="category-tabs">
+        <button
+          class="tab"
+          [class.active]="selectedCategory === 'TODOS'"
+          (click)="onCategoryChange('TODOS')"
+        >
+          Todos
+        </button>
+
+        <button
+          class="tab"
+          [class.active]="selectedCategory === 'SALAS'"
+          (click)="onCategoryChange('SALAS')"
+        >
+          Salas
+        </button>
+
+        <button
+          class="tab"
+          [class.active]="selectedCategory === 'ESCRITORIOS'"
+          (click)="onCategoryChange('ESCRITORIOS')"
+        >
+          Escritorios
+        </button>
+
+        <button
+          class="tab"
+          [class.active]="selectedCategory === 'PROYECTORES'"
+          (click)="onCategoryChange('PROYECTORES')"
+        >
+          Proyectores
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!--esatados-->
+  <p *ngIf="loading" class="state-text">Cargando espacios...</p>
+  <p *ngIf="error" class="state-text state-text--error">{{ error }}</p>
+
+  <!--grid de recursos-->
+  <section class="resource-grid" *ngIf="!loading && !error">
+    <article
+      class="resource-card"
+      *ngFor="let espacio of espaciosFiltrados"
+      (click)="viewDetail(espacio.id)"
+    >
+      <div class="resource-card__header">
+        <h2 class="resource-title">{{ espacio.nombre }}</h2>
+
+        <span
+          class="chip"
+          [ngClass]="{
+            'chip--sala':
+              (espacio.tipo || '').toLowerCase().includes('reun') ||
+              (espacio.tipo || '').toLowerCase().includes('sala'),
+            'chip--desk':
+              (espacio.tipo || '').toLowerCase().includes('escr'),
+            'chip--device':
+              !(espacio.tipo || '').toLowerCase().includes('reun') &&
+              !(espacio.tipo || '').toLowerCase().includes('sala') &&
+              !(espacio.tipo || '').toLowerCase().includes('escr')
+          }"
+        >
+          {{ espacio.tipo || 'Sin tipo' }}
+        </span>
+      </div>
+
+      <p class="resource-meta">
+        {{ espacio.tipo }} ·
+        {{ espacio.descripcion || espacio.ubicacion || 'Sin descripción' }}
+      </p>
+
+      <!-- caracteristicas-->
+      <div class="caracteristicas" *ngIf="getCaracteristicasArray(espacio).length > 0">
+        <span
+          class="caracteristica-pill"
+          *ngFor="let c of getCaracteristicasArray(espacio)"
+        >
+          {{ c }}
+        </span>
+      </div>
+
+      <p class="resource-meta">
+        Capacidad: <strong>{{ espacio.capacidad }}</strong> personas
+      </p>
+
+      <p
+        class="estado"
+        [ngClass]="{
+          'estado-disponible': normalizeEstado(espacio.estado) === 'Disponible',
+          'estado-ocupado': normalizeEstado(espacio.estado) === 'Ocupado',
+          'estado-cancelado': normalizeEstado(espacio.estado) === 'Cancelado'
+        }"
+      >
+        <span class="estado-dot"></span>
+        {{ normalizeEstado(espacio.estado) }}
+      </p>
+
+      <button class="btn-primary">
+        Ver detalles
+      </button>
+    </article>
+
+    <p
+      *ngIf="!loading && !error && espaciosFiltrados.length === 0"
+      class="state-text"
+    >
+      No se encontraron recursos con los filtros seleccionados.
+    </p>
+  </section>
+</div>

@@ -1,0 +1,196 @@
+<div class="mis-reservas-page">
+  <!-- BARRA SUPERIOR -->
+  <header class="header-bar">
+    <div class="header-left">
+      <!--  NUEVO BOTÓN VOLVER -->
+      <button class="back-link" (click)="irAlDashboard()">
+        ← Volver al panel
+      </button>
+
+      <h1 class="title">Mis reservas</h1>
+      <p class="subtitle">Consulta y gestiona las reservas que has realizado.</p>
+    </div>
+
+    <div class="header-right">
+      <!-- ACTivas / Pasadas -->
+      <div class="vista-tabs">
+        <button
+          class="vista-tab"
+          [class.active]="vista === 'ACTIVAS'"
+          (click)="onVistaChange('ACTIVAS')"
+        >
+          Activas
+        </button>
+        <button
+          class="vista-tab"
+          [class.active]="vista === 'PASADAS'"
+          (click)="onVistaChange('PASADAS')"
+        >
+          Pasadas
+        </button>
+      </div>
+
+      <!-- Buscador -->
+      <div class="search-wrapper">
+        <input
+          class="input-search"
+          placeholder="Buscar por recurso, estado o fecha..."
+          (input)="onSearch($event.target.value)"
+        />
+        <span class="search-icon">🔍</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTROS DE ESTADO -->
+  <section class="estado-row">
+    <span class="estado-label">Estado:</span>
+    <div class="estado-tabs">
+      <button
+        class="chip"
+        [class.chip--active]="filtroEstado === 'TODAS'"
+        (click)="onEstadoChange('TODAS')"
+      >
+        Todas
+      </button>
+
+      <button
+        class="chip"
+        [class.chip--active]="filtroEstado === 'CANCELADA'"
+        (click)="onEstadoChange('CANCELADA')"
+      >
+        Canceladas
+      </button>
+    </div>
+  </section>
+
+  <!-- MENSAJES -->
+  <div *ngIf="loading" class="info-banner info-banner--neutral">
+    Cargando tus reservas...
+  </div>
+
+  <div *ngIf="error" class="info-banner info-banner--error">
+    {{ error }}
+  </div>
+
+  <div *ngIf="message" class="info-banner info-banner--success">
+    {{ message }}
+  </div>
+
+  <!-- LISTA DE RESERVAS -->
+  <section class="reservas-list" *ngIf="!loading && !error">
+    <article class="reserva-card" *ngFor="let r of reservasFiltradas">
+      <!-- IZQUIERDA: avatar + info -->
+      <div class="reserva-left">
+        <div class="reserva-avatar">
+          {{ (r.nombreEspacio || 'R') | slice: 0 : 1 }}
+        </div>
+
+        <div class="reserva-main">
+          <h2 class="reserva-title">
+            {{ r.nombreEspacio || 'Recurso reservado' }}
+          </h2>
+
+          <div class="reserva-meta-row">
+            <div class="reserva-meta">
+              <span class="meta-label">Fecha</span>
+              <span class="meta-value">
+                {{ r.fecha | date: 'fullDate' }}
+              </span>
+            </div>
+
+            <div class="reserva-meta">
+              <span class="meta-label">Hora</span>
+              <span class="meta-value">
+                {{ r.fecha | date: 'shortTime' }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DERECHA: estado + acciones -->
+      <div class="reserva-right">
+        <span
+          class="estado-pill"
+          [ngClass]="{
+            'estado-pill--reservado': getEstadoVisual(r) === 'Reservado',
+            'estado-pill--confirmada': getEstadoVisual(r) === 'Confirmada',
+            'estado-pill--cancelada': getEstadoVisual(r) === 'Cancelada',
+            'estado-pill--finalizada': getEstadoVisual(r) === 'Finalizada'
+          }"
+        >
+          {{ getEstadoVisual(r) }}
+        </span>
+
+        <!-- Botones SOLO en ACTIVAS -->
+        <div *ngIf="vista === 'ACTIVAS'" class="acciones-reserva">
+          <button
+            class="btn btn--ghost"
+            [disabled]="!puedeModificar(r)"
+            (click)="modificarReserva(r)"
+          >
+            Modificar
+          </button>
+
+          <button
+            class="btn btn--danger-ghost"
+            [disabled]="!puedeCancelar(r)"
+            (click)="cancelarReserva(r)"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <p
+      *ngIf="!loading && !error && reservasFiltradas.length === 0"
+      class="empty-text"
+    >
+      No se encontraron reservas con los filtros seleccionados.
+    </p>
+  </section>
+
+  <!-- MODAL MODIFICAR -->
+  <div class="modal-backdrop" *ngIf="editingReserva">
+    <div class="modal">
+      <h2 class="modal-title">Modificar reserva</h2>
+
+      <p class="modal-info">
+        {{ editingReserva.nombreEspacio }} <br />
+        <span>
+          {{ editingReserva.fecha | date: 'fullDate' }}
+          – {{ editingReserva.fecha | date: 'shortTime' }}
+        </span>
+      </p>
+
+      <label class="modal-label">
+        Nueva fecha y hora
+        <input
+          type="datetime-local"
+          [(ngModel)]="editFecha"
+          class="input-modal"
+        />
+      </label>
+
+      <p *ngIf="editError" class="modal-error">
+        {{ editError }}
+      </p>
+
+      <div class="modal-actions">
+        <button class="btn btn--ghost" (click)="cancelarEdicion()">
+          Cerrar
+        </button>
+
+        <button
+          class="btn btn--primary"
+          [disabled]="savingEdit"
+          (click)="guardarCambioFecha()"
+        >
+          {{ savingEdit ? 'Guardando...' : 'Guardar cambios' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

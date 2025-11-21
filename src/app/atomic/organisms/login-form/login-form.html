@@ -1,0 +1,43 @@
+<form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4 w-full max-w-sm mx-auto">
+
+  <!-- Email -->
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Correo electrónico</mat-label>
+    <input matInput type="email" [formControl]="getControl('email')" placeholder="usuario@correo.com">
+    <mat-error *ngIf="getControl('email')?.invalid && getControl('email')?.touched">
+      Ingresa un email válido
+    </mat-error>
+  </mat-form-field>
+
+  <!-- Password -->
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Contraseña</mat-label>
+    <input matInput type="password" [formControl]="getControl('password')" placeholder="Tu contraseña">
+    <mat-error *ngIf="getControl('password')?.invalid && getControl('password')?.touched">
+      La contraseña es obligatoria
+    </mat-error>
+  </mat-form-field>
+
+  <!-- Submit -->
+  <button mat-raised-button color="primary" class="w-full" type="submit" [disabled]="loading">
+    <span *ngIf="!loading">{{ submitLabel }}</span>
+    <mat-progress-spinner
+      *ngIf="loading"
+      diameter="20"
+      mode="indeterminate"
+      color="accent"
+    ></mat-progress-spinner>
+  </button>
+
+  <!-- Forgot password -->
+  <a (click)="forgotPassword.emit()"
+     class="text-sm text-blue-600 hover:underline text-center cursor-pointer mt-2">
+    ¿Olvidaste tu contraseña?
+  </a>
+  <!-- login-form.component.html -->
+<button mat-button color="primary" [routerLink]="['/auth/register']">
+  Crear cuenta
+</button>
+
+</form>
+

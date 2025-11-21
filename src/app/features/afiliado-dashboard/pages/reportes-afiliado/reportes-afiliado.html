@@ -1,0 +1,120 @@
+<div class="af-page af-reportes">
+
+  <!-- HEADER -->
+  <header class="af-page__header">
+    <div class="af-page__title-block">
+      <button class="af-page__back" (click)="goBack()">←</button>
+      <div>
+        <h1 class="af-page__title">Reportes de recursos</h1>
+        <p class="af-page__subtitle">
+          Resumen generado a partir de tus reservas reales.
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ESTADOS -->
+  <div *ngIf="loading" class="af-loading">Cargando reportes...</div>
+  <div *ngIf="error" class="af-error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && !error">
+
+    <!-- MÉTRICAS (solo 3) -->
+    <section class="af-metrics">
+
+      <div class="metric">
+        <p class="metric__label">Total de reservas</p>
+        <p class="metric__value">{{ metricTotalReservas }}</p>
+        <p class="metric__hint">Acumuladas</p>
+      </div>
+
+      <div class="metric">
+        <p class="metric__label">Horas reservadas</p>
+        <p class="metric__value">{{ metricHorasReservadas }} h</p>
+        <p class="metric__hint">Estimación</p>
+      </div>
+
+      <div class="metric">
+        <p class="metric__label">Recursos activos</p>
+        <p class="metric__value">{{ metricRecursosActivos }}</p>
+        <p class="metric__hint">Con reservas</p>
+      </div>
+
+    </section>
+
+    <!-- GRÁFICOS -->
+    <section class="af-charts">
+
+      <!-- LÍNEAS -->
+      <div class="chart-card">
+        <header class="chart-card__header">
+          <h2>Tendencia de reservas</h2>
+          <p>Basado en las últimas 5 semanas.</p>
+        </header>
+        <div class="chart-card__body">
+          <canvas
+            baseChart
+            [data]="lineChartData"
+            [options]="lineChartOptions"
+            type="line">
+          </canvas>
+        </div>
+      </div>
+
+      <!-- DONUT: USO POR TIPO DE RECURSO -->
+<div class="chart-card">
+  <header class="chart-card__header">
+    <h2>Uso por tipo de recurso</h2>
+    <p>Distribución de salas, escritorios y otros.</p>
+  </header>
+
+  <div class="chart-card__body chart-card__body--donut">
+    <div class="donut-wrapper">
+      <canvas
+        baseChart
+        [data]="donutChartData"
+        [options]="donutChartOptions"
+        type="doughnut">
+      </canvas>
+
+      <!-- Centro de la dona -->
+      <div class="donut-center">
+        <p class="donut-center__value">100%</p>
+        <p class="donut-center__label">Total</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leyenda como en la imagen -->
+  <div class="donut-legend">
+    <div
+      class="donut-legend__item"
+      *ngFor="let item of usoPorTipo; index as i">
+      <span class="donut-legend__dot" [ngClass]="'donut-legend__dot--' + i"></span>
+      <span class="donut-legend__text">
+        {{ item.label }} ({{ item.percent }}%)
+      </span>
+    </div>
+  </div>
+</div>
+
+    </section>
+
+    <!-- POPULARES -->
+    <section class="af-popular">
+      <header class="af-popular__header">
+        <h2>Recursos más utilizados</h2>
+        <p>Top 3 recursos según tus reservas.</p>
+      </header>
+
+      <div class="af-popular__list">
+        <article class="pop-row" *ngFor="let r of recursosPopulares">
+          <span class="pop-row__dot pop-row__dot--room"></span>
+          <span class="pop-row__name">{{ r.nombre }}</span>
+          <span class="pop-row__tag">{{ r.tag }}</span>
+        </article>
+      </div>
+    </section>
+
+  </ng-container>
+</div>

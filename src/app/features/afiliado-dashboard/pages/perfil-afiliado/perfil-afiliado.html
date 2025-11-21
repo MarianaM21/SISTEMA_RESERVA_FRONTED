@@ -1,0 +1,152 @@
+<div class="af-page af-config">
+  <!-- header -->
+  <header class="af-page__header">
+    <div class="af-page__title-block">
+      <button class="af-page__back" routerLink="/afiliado-dashboard">←</button>
+      <div>
+        <h1 class="af-page__title">Configuración de cuenta</h1>
+        <p class="af-page__subtitle">Datos personales, seguridad y notificaciones.</p>
+      </div>
+    </div>
+  </header>
+
+  <!--mensajes -->
+  <div *ngIf="cargando">Cargando tu perfil...</div>
+  <div *ngIf="error" style="color: #b91c1c; font-size: 13px; margin-top: 8px;">
+    {{ error }}
+  </div>
+  <div *ngIf="mensaje" style="color: #047857; font-size: 13px; margin-top: 8px;">
+    {{ mensaje }}
+  </div>
+
+  <section class="af-config__grid" *ngIf="!cargando && perfil">
+
+    <!-- columna perfil -->
+    <section class="config-card config-card--profile">
+      <div class="config-card__header">
+        <h2>Perfil</h2>
+        <p>Información básica del afiliado.</p>
+      </div>
+
+      <div class="profile">
+        <div class="profile__avatar">
+          <span>{{ iniciales }}</span>
+        </div>
+        <div class="profile__info">
+          <p class="profile__name">{{ perfil.nombre }}</p>
+          <p class="profile__role">{{ perfil.rol }}</p>
+          <p class="profile__email">{{ perfil.email }}</p>
+        </div>
+      </div>
+
+      <form class="profile-form" (ngSubmit)="guardarPerfil()" #perfilForm="ngForm">
+        <label>
+          <span>Nombre completo</span>
+          <input
+            type="text"
+            name="nombre"
+            [(ngModel)]="perfil.nombre"
+            required
+          />
+        </label>
+
+        <label>
+          <span>Correo electrónico</span>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="perfil.email"
+            required
+          />
+        </label>
+
+        <label>
+          <span>Teléfono</span>
+          <input
+            type="tel"
+            name="telefono"
+            [(ngModel)]="perfil.telefono"
+            placeholder="+57 300 000 0000"
+          />
+        </label>
+
+        <button
+          type="button"
+          class="btn btn--primary"
+          (click)="guardarPerfil()"
+          [disabled]="perfilForm.invalid"
+        >
+          Guardar cambios
+        </button>
+      </form>
+    </section>
+
+    <!-- columna ajustes-->
+    <section class="config-card config-card--settings">
+      <div class="config-card__header">
+        <h2>Preferencias</h2>
+        <p>Controla cómo y cuándo recibes información.</p>
+      </div>
+
+      <div class="settings-group">
+        <h3>Notificaciones</h3>
+
+        <div class="setting-row">
+          <div>
+            <p>Recordatorios de reservas</p>
+            <span>Te avisaremos antes de cada reserva.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" [(ngModel)]="notificaciones.recordatorios" name="notifRecordatorios" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p>Resúmenes semanales</p>
+            <span>Un correo con tus métricas y actividad.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" [(ngModel)]="notificaciones.resumenSemanal" name="notifResumen" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <p>Notificaciones de cambios</p>
+            <span>Cuando una reserva se modifique o cancele.</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" [(ngModel)]="notificaciones.cambiosReserva" name="notifCambios" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3>Seguridad</h3>
+        <div class="setting-row setting-row--inline">
+          <div>
+            <p>Contraseña</p>
+            <span>Usa una contraseña segura y única.</span>
+          </div>
+          <button class="link-button" type="button" (click)="cambiarPassword()">Cambiar contraseña</button>
+        </div>
+
+      </div>
+
+        
+
+      <div class="settings-group settings-group--danger">
+        <h3>Cuenta</h3>
+        <p>Estas opciones pueden afectar tu acceso.</p>
+        <button class="btn-danger" type="button" (click)="cerrarSesion()">
+        Cerrar sesión
+        </button>
+
+      </div>
+    </section>
+  </section>
+</div>

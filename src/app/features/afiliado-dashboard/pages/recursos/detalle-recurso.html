@@ -1,0 +1,100 @@
+<div class="detalle-page" *ngIf="!loading && !error && espacio">
+  <button class="back-btn" (click)="goBack()">
+    ← Volver a recursos
+  </button>
+
+  <div class="layout">
+    <!--informacion principal-->
+    <section class="card main-card">
+      <h1 class="title">{{ espacio.nombre }}</h1>
+
+      <p class="subtitle">
+        {{ espacio.tipo }} ·
+        {{ espacio.descripcion || espacio.ubicacion || 'Sin descripción' }}
+      </p>
+
+      <div class="tags-row">
+        <span class="tag">
+          Capacidad: <strong>{{ espacio.capacidad }}</strong> personas
+        </span>
+
+        <span
+          class="tag estado-tag"
+          [ngClass]="{
+            'estado-disponible': normalizeEstado(espacio.estado) === 'Disponible',
+            'estado-ocupado': normalizeEstado(espacio.estado) === 'Ocupado',
+            'estado-reservado': normalizeEstado(espacio.estado) === 'Reservado',
+            'estado-cancelado': normalizeEstado(espacio.estado) === 'Cancelado'
+          }"
+        >
+          {{ normalizeEstado(espacio.estado) }}
+        </span>
+      </div>
+
+      <div
+        class="caracteristicas"
+        *ngIf="getCaracteristicasArray().length > 0"
+      >
+        <h3>Equipamiento</h3>
+        <div class="chips">
+          <span
+            class="chip-pill"
+            *ngFor="let c of getCaracteristicasArray()"
+          >
+            {{ c }}
+          </span>
+        </div>
+      </div>
+
+      <div class="extra-info" *ngIf="espacio.ubicacion">
+        <h3>Ubicación</h3>
+        <p>{{ espacio.ubicacion }}</p>
+      </div>
+
+      <div class="actions">
+        <!--boton de solo disponible-->
+        <button
+          class="btn-primary"
+          *ngIf="!estaBloqueado()"
+          (click)="irANuevaReserva()"
+        >
+          Reservar este recurso
+        </button>
+
+        <!--mensajes si esta ocupado-->
+        <p *ngIf="estaBloqueado()" class="tag estado-ocupado" style="padding: 8px 12px;">
+          No disponible para reservar en este momento.
+        </p>
+      </div>
+    </section>
+
+    <!--panel del resumen-->
+    <aside class="card side-card">
+      <h3>Resumen</h3>
+
+      <ul class="summary-list">
+        <li>
+          <span>Tipo</span>
+          <strong>{{ espacio.tipo }}</strong>
+        </li>
+        <li>
+          <span>Capacidad</span>
+          <strong>{{ espacio.capacidad }} personas</strong>
+        </li>
+        <li>
+          <span>Estado</span>
+          <strong>{{ normalizeEstado(espacio.estado) }}</strong>
+        </li>
+        <li *ngIf="espacio.descripcion">
+          <span>Descripción</span>
+          <strong>{{ espacio.descripcion }}</strong>
+        </li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<!--estado de carga-->
+<p *ngIf="loading" class="state-text">Cargando detalle...</p>
+<p *ngIf="error" class="state-text state-text--error">{{ error }}</p>
+

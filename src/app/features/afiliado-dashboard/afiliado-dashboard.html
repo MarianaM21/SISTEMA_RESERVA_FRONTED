@@ -1,0 +1,152 @@
+<div class="af-dashboard">
+
+  <!-- header superior -->
+  <header class="af-header">
+    <div>
+      <h1 class="af-header__title">Panel de afiliado</h1>
+      <p class="af-header__subtitle">Resumen general de tus recursos y reservas</p>
+    </div>
+
+    <div class="af-header__user">
+
+      <!-- avatar dinámico -->
+      <div class="user-avatar">{{ iniciales }}</div>
+
+      <div class="user-info">
+        <p class="user-name">{{ nombre }}</p>
+        <p class="user-role">{{ rol | titlecase }}</p>
+      </div>
+
+      <div class="user-date">
+        <span class="label">Hoy</span>
+        <span class="value">{{ today | date:'dd/MM/yyyy' }}</span>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- grid general-->
+  <div class="af-grid">
+
+    <!-- columna principal -->
+    <section class="af-main">
+
+      <!-- estado de recursos -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Estado de tus recursos</h2>
+          <p>Disponibilidad actual de tus espacios</p>
+        </div>
+
+        <div class="resource-status">
+          <div class="donut-container">
+            <div class="donut"></div>
+            <div class="donut-center">
+              <span class="donut-number">{{ totalRecursos }}</span>
+              <span class="donut-label">recursos</span>
+            </div>
+          </div>
+
+          <div class="resource-list">
+            <div class="resource-item">
+              <span class="dot dot-green"></span>
+              <p><strong>Escritorios</strong> – {{ escritoriosDisponibles }} de {{ escritoriosTotales }} disponibles</p>
+            </div>
+
+            <div class="resource-item">
+              <span class="dot dot-red"></span>
+              <p><strong>Salas</strong> – {{ salasOcupadas }} de {{ salasTotales }} ocupadas</p>
+            </div>
+
+            <p class="resource-hint">
+              Ajusta tus horarios para mejorar la ocupación a lo largo del día.
+            </p>
+          </div>
+        </div>
+
+        <button class="btn-primary" (click)="goTo('recursos')">
+          Gestionar recursos
+        </button>
+      </div>
+
+      <!--reservas recientes-->
+      <div class="card">
+        <div class="card-header row-between">
+          <div>
+            <h2>Reservas recientes</h2>
+            <p>Próximas reservas que tienes agendadas</p>
+          </div>
+          <button class="link" (click)="goTo('mis-reservas')">Ver todas</button>
+        </div>
+
+        
+        <div class="reservation-list">
+          <div *ngFor="let r of reservasProximas" class="reservation-item">
+            <div>
+              <p class="res-title">{{ r.nombre }}</p>
+              <p class="res-time" *ngIf="r.fecha">
+                {{ r.fecha | date:'EEEE, d MMMM yyyy' }} ·
+                {{ r.fecha | date:'hh:mm a' }}
+              </p>
+            </div>
+
+            <!-- estado automatico-->
+            <span
+              class="status"
+              [ngClass]="getClaseEstado(r)"
+            >
+              {{ getTextoEstado(r) }}
+            </span>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- columna lateral-->
+    <aside class="af-side">
+      <div class="card side-card">
+        <h2>Acciones rápidas</h2>
+        <p class="side-subtitle">Atajos a las secciones principales</p>
+
+        <div class="side-actions">
+
+          <button class="side-action" (click)="goTo('recursos')">
+            <div class="side-icon bg-resources"></div>
+            <div>
+              <p class="side-title">Explorar recursos</p>
+              <p class="side-text">Ver salas, escritorios y equipos.</p>
+            </div>
+          </button>
+
+          <button class="side-action" (click)="goTo('reportes')">
+            <div class="side-icon bg-reports"></div>
+            <div>
+              <p class="side-title">Reportes</p>
+              <p class="side-text">Uso y desempeño de recursos.</p>
+            </div>
+          </button>
+
+          <button class="side-action" (click)="goTo('mis-reservas')">
+            <div class="side-icon bg-reservas"></div>
+            <div>
+              <p class="side-title">Mis reservas</p>
+              <p class="side-text">Historial y reservas activas.</p>
+            </div>
+          </button>
+
+          <button class="side-action" (click)="goTo('perfil')">
+            <div class="side-icon bg-config"></div>
+            <div>
+              <p class="side-title">Configuración de cuenta</p>
+              <p class="side-text">Datos personales y notificaciones.</p>
+            </div>
+          </button>
+
+        </div>
+      </div>
+    </aside>
+
+  </div>
+</div>

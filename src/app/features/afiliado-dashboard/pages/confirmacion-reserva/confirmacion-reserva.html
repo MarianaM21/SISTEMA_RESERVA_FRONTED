@@ -1,0 +1,52 @@
+<div class="cr-page">
+  <div class="cr-card" *ngIf="reserva">
+    <!-- icono -->
+    <div class="cr-icon-wrapper">
+      <div class="cr-icon-circle">
+        <span class="cr-icon-check">✓</span>
+      </div>
+    </div>
+
+    <!-- meensaje principal -->
+    <h1 class="cr-title">¡Todo listo! Tu reserva está confirmada</h1>
+    <p class="cr-subtitle">
+      Hemos enviado un resumen a tu correo electrónico.
+    </p>
+
+    <!-- Resumen de la reserva -->
+    <section class="cr-summary">
+      <div class="cr-summary-section">
+        <p class="cr-summary-label">Recurso</p>
+        <p class="cr-summary-value">
+          {{ reserva.nombreEspacio || 'Recurso reservado' }}
+        </p>
+      </div>
+
+      <div class="cr-summary-section">
+        <p class="cr-summary-label">Fecha y hora</p>
+        <p class="cr-summary-value">
+          {{ reserva.fecha | date: 'fullDate' }},
+          {{ reserva.fecha | date: 'shortTime' }}
+        </p>
+      </div>
+
+      <div class="cr-summary-section cr-summary-section--border">
+        <p class="cr-summary-label">Código de reserva</p>
+        <p class="cr-summary-value">
+          ID: {{ reserva.id }}
+        </p>
+      </div>
+    </section>
+
+    <!-- botones -->
+    <div class="cr-actions">
+      <button class="cr-btn cr-btn--primary" (click)="irAMisReservas()">
+        Ver mis reservas
+      </button>
+
+      <button class="cr-btn cr-btn--ghost" (click)="irAlInicio()">
+        Volver al inicio
+      </button>
+    </div>
+  </div>
+</div>
